@@ -21,7 +21,7 @@ export default async function CancelMeetingPage({ params, searchParams }: Props)
   const meeting = isValidCancelToken(id, token) ? await getMeetingSummary(await defaultContext(), id) : null;
 
   return (
-    <div className="untitled finland">
+    <div className={`untitled ${config.brand.theme}`}>
       <main className="flex min-h-screen items-center justify-center bg-surface-2 px-4 py-10">
         <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <p className="text-sm font-semibold text-brand-text">

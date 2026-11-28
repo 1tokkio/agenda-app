@@ -1,4 +1,5 @@
 import type { EventConfig } from "@config/event";
+import { formatHour } from "./format";
 import { zonedTimeToUtc } from "./time";
 
 export type Slot = {
@@ -34,4 +35,18 @@ export function allSlots(cfg: EventConfig): Slot[] {
 /** Devuelve el bloque que empieza exactamente en `startsAt`, o undefined. */
 export function findSlot(startsAt: number, cfg: EventConfig): Slot | undefined {
   return allSlots(cfg).find((s) => s.startsAt === startsAt);
+}
+
+/** Horas de inicio ("HH:mm") de los bloques de un día, en la zona del evento. */
+export function slotTimesForDay(date: string, cfg: EventConfig): string[] {
+  return slotsForDay(date, cfg).map((s) => formatHour(new Date(s.startsAt), cfg.timezone));
+}
+
+/**
+ * Horas de inicio de todos los días del evento, sin repetir y en orden: las filas de la grilla.
+ * Si los días tienen horarios distintos, la grilla cubre el más amplio y cada día cierra lo que queda fuera de su horario.
+ */
+export function allSlotTimes(cfg: EventConfig): string[] {
+  const times = new Set(cfg.schedule.days.flatMap((d) => slotTimesForDay(d.date, cfg)));
+  return [...times].sort();
 }

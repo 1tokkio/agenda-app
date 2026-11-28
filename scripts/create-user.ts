@@ -2,6 +2,7 @@
  * Crea un usuario del panel (inicia sesión con usuario y contraseña).
  * Uso: npm run db:user -- <usuario> <contraseña> "<nombre>" <correo|-> <empresa-id> [admin|member]
  * Ejemplo: npm run db:user -- ana.perez "una-clave-segura" "Ana Pérez" ana@empresa.cl empresa-a
+ * El id de la empresa sale de config/events/<evento>.ts; el evento se elige con NEXT_PUBLIC_EVENT (por defecto, finlandia).
  * Con "-" como correo el usuario se crea sin correo (entra igual con su usuario y contraseña).
  * Sin el último argumento crea un administrador: sirve para el primer acceso, que luego crea a los demás.
  * Usa la base de DATABASE_URL (o la local si no existe).

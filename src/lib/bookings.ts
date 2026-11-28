@@ -250,7 +250,7 @@ async function sendConfirmations(
             startsAt,
             endsAt: endOf(cfg, startsAt),
             cancelUrl: links.cancelUrl ?? undefined,
-            logoUrl: links.siteUrl ? `${links.siteUrl.replace(/\/+$/, "")}/logo-correo.png` : undefined,
+            logoUrl: links.siteUrl ? `${links.siteUrl.replace(/\/+$/, "")}${cfg.brand.emailLogo.src}` : undefined,
           },
           cfg,
         ),

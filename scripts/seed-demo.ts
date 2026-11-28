@@ -2,6 +2,7 @@
  * Datos de demostración: reuniones, bloqueos y usuarios de ejemplo.
  * Usa los mismos servicios que la app (mismas reglas), sin enviar correos.
  * Se puede ejecutar varias veces: lo que ya existe o choca se omite.
+ * Está pensado para el evento "finlandia" (usa sus empresas y horarios); en otro evento no hace nada.
  */
 import { closeDb, getDb } from "../src/db/client";
 import { BookingError, blockSlot, createMeeting, createStaffUser, listAgenda, listStaffUsers, type BookingContext } from "../src/lib/bookings";
@@ -59,6 +60,11 @@ const users = [
 ];
 
 async function main() {
+  if (!config.companies.some((c) => c.id === "empresa-a")) {
+    console.log(`Los datos de demostración son del evento "finlandia"; este evento (${config.name}) no los usa.`);
+    return;
+  }
+
   const ctx: BookingContext = { db: await getDb(), cfg: config, mail: { name: "silencioso", async send() {} }, accounts: supabaseAccounts() };
 
   let usersAdded = 0;

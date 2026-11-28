@@ -117,3 +117,52 @@
   --color-brand-900: #cddcf2;
   --color-brand-950: #e6eef9;
 }
+
+/*
+ * Ambientación "Exponaval": azul marino del logo de Expo Naval (#203858), con rojo y azul de Wärtsilä solo en los logos.
+ * Clase "exponaval" junto a "untitled" (se elige con brand.theme en config/events/exponaval.ts).
+ */
+.untitled.exponaval {
+  --app-primary: #203858;
+  --brand: #203858;
+  --brand-ink: #ffffff;
+  --brand-soft: #e9eef5;
+  --brand-text: #1b3050;
+  --logo: #203858;
+  --own-bg: #e6edf6;
+  --own-bd: #b3c6de;
+  --color-brand-25: #f5f7fa;
+  --color-brand-50: #eaeff5;
+  --color-brand-100: #d5deec;
+  --color-brand-200: #b0c3dd;
+  --color-brand-300: #7d9dca;
+  --color-brand-400: #446da7;
+  --color-brand-500: var(--brand);
+  --color-brand-600: #1b2f4b;
+  --color-brand-700: #14253d;
+  --color-brand-800: #111e32;
+  --color-brand-900: #0d1726;
+  --color-brand-950: #080e16;
+}
+
+.dark .untitled.exponaval {
+  --app-primary: #5a86bd;
+  --brand: #3d6aa5;
+  --brand-ink: #ffffff;
+  --brand-soft: #16233a;
+  --brand-text: #b9cce6;
+  --own-bg: #16233a;
+  --own-bd: #34517f;
+  --color-brand-25: #0f1824;
+  --color-brand-50: #152133;
+  --color-brand-100: #1b2d46;
+  --color-brand-200: #274268;
+  --color-brand-300: #355e97;
+  --color-brand-400: #5785c7;
+  --color-brand-500: var(--brand);
+  --color-brand-600: #457ac4;
+  --color-brand-700: #78a0d9;
+  --color-brand-800: #a6c1e7;
+  --color-brand-900: #ceddf3;
+  --color-brand-950: #e6eef9;
+}

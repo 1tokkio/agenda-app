@@ -15,7 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (admin.role !== "admin") redirect("/");
   const user = { name: admin.name, email: admin.email ?? "" };
   return (
-    <div className="untitled finland">
+    <div className={`untitled ${config.brand.theme}`}>
       <AgendaProvider mode="admin">
         <AppShell
           eventName={config.name}

@@ -1,44 +1,51 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, MotionConfig } from "motion/react";
 import { config } from "@/lib/config";
-import { ROOM_NAME, SLOT_MINUTES } from "./data";
-import { formatDayShort } from "./logic";
+import { DAYS, ROOM_NAME, SLOT_MINUTES } from "./data";
+import { formatDateRangeShort, hoursByDay } from "./logic";
 
-// Azul de la bandera de Finlandia (el mismo color primario del tema). La página es siempre clara: la bandera es blanca y azul.
+// Color de marca del evento (el primario del tema). La página es siempre clara: los logos y la bandera van sobre blanco.
 const BLUE = "var(--app-primary, #003580)";
 const INK = "#0f172a";
 const MUTED = "#64748b";
 
-const FIRST_DAY = config.schedule.days[0];
-const LAST_DAY = config.schedule.days[config.schedule.days.length - 1];
-
-/** "18 – 20 nov 2026". */
-function eventDates(): string {
-  const day = (date: string) => Number(date.slice(8, 10));
-  const month = formatDayShort(LAST_DAY.date).split(" ").slice(-1)[0].replace(".", "");
-  return `${day(FIRST_DAY.date)} – ${day(LAST_DAY.date)} ${month} ${LAST_DAY.date.slice(0, 4)}`;
-}
+const LANDING = config.landing;
+const YEAR = DAYS[0].slice(0, 4);
 
 /**
- * Página de inicio, antes del ingreso: la bandera de Finlandia como protagonista, los datos del evento y
- * un único botón para entrar. La cruz de la bandera se dibuja al cargar (y queda quieta si el sistema pide menos movimiento).
+ * Página de inicio, antes del ingreso: la identidad del evento como protagonista (la bandera de Finlandia o los logos
+ * de la feria y la empresa, según la configuración), los datos del evento y un único botón para entrar.
+ * Las animaciones quedan quietas si el sistema pide menos movimiento.
  */
 export function Landing() {
-  const facts: [string, string][] = [
-    ["Fechas", eventDates()],
-    ["Horario", `${FIRST_DAY.start} – ${FIRST_DAY.end}`],
-    ["Reuniones", `${SLOT_MINUTES} minutos`],
-    ["Lugar", ROOM_NAME],
+  const hours = hoursByDay();
+  const facts: [string, string[]][] = [
+    ["Fechas", [`${formatDateRangeShort(DAYS[0], DAYS[DAYS.length - 1])} ${YEAR}`]],
+    ["Horario", hours.map((h) => (h.label ? `${h.label} · ${h.hours}` : h.hours))],
+    ["Reuniones", [`${SLOT_MINUTES} minutos`]],
+    ["Lugar", [ROOM_NAME]],
   ];
+  const description = LANDING.description.replace("{minutes}", String(SLOT_MINUTES)).replace("{days}", String(DAYS.length));
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col bg-white" style={{ color: INK }}>
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
           <div className="flex items-center gap-3">
-            <Flag className="h-6 w-auto" animate={false} />
+            {LANDING.visual.kind === "flag" ? (
+              <Flag className="h-6 w-auto" animate={false} />
+            ) : (
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-[9px] text-sm font-semibold text-white"
+                style={{ background: BLUE }}
+                aria-hidden="true"
+              >
+                {config.logoText}
+              </span>
+            )}
             <span className="text-[15px] font-semibold tracking-tight">{config.name}</span>
           </div>
           <Link
@@ -69,7 +76,7 @@ export function Landing() {
               className="text-[40px] leading-[1.05] font-normal tracking-tight sm:text-[54px] lg:text-[60px]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Agenda de reuniones del stand de Finlandia
+              {LANDING.headline}
             </motion.h1>
 
             <motion.p
@@ -79,7 +86,7 @@ export function Landing() {
               className="max-w-md text-base leading-relaxed sm:text-lg"
               style={{ color: MUTED }}
             >
-              Reserva reuniones de {SLOT_MINUTES} minutos con las empresas del stand durante los tres días del evento.
+              {description}
             </motion.p>
 
             <motion.div
@@ -98,35 +105,89 @@ export function Landing() {
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </Link>
-              <span className="text-sm" style={{ color: MUTED }}>
-                Acceso para el equipo del stand
-              </span>
+              {LANDING.access && (
+                <span className="text-sm" style={{ color: MUTED }}>
+                  {LANDING.access}
+                </span>
+              )}
             </motion.div>
           </div>
 
           <div className="order-first lg:order-last">
-            <Flag className="mx-auto w-full max-w-[560px] drop-shadow-[0_24px_48px_rgba(0,53,128,0.18)]" animate />
+            {LANDING.visual.kind === "flag" ? (
+              <Flag className="mx-auto w-full max-w-[560px] drop-shadow-[0_24px_48px_rgba(0,53,128,0.18)]" animate />
+            ) : (
+              <LogosPanel logos={LANDING.visual.logos} />
+            )}
           </div>
         </main>
 
         <footer className="mx-auto w-full max-w-6xl px-6 pb-8 sm:px-10">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t pt-6 sm:grid-cols-4" style={{ borderColor: BLUE }}>
-            {facts.map(([label, value]) => (
+            {facts.map(([label, values]) => (
               <div key={label} className="flex flex-col gap-1">
                 <dt className="text-[11px] font-semibold tracking-[0.12em] uppercase" style={{ color: MUTED }}>
                   {label}
                 </dt>
-                {/* Guion sin salto de línea: "2-C06" no se parte en dos renglones en celular. */}
-                <dd className="text-[15px] font-medium">{value.replaceAll("-", "\u2011")}</dd>
+                {values.map((value) => (
+                  // Guion sin salto de línea: "2-C06" o "N-642" no se parten en dos renglones en celular.
+                  <dd key={value} className="text-[15px] font-medium">
+                    {value.replaceAll("-", "‑")}
+                  </dd>
+                ))}
               </div>
             ))}
           </dl>
-          <p className="mt-6 text-xs tracking-wide" style={{ color: MUTED }}>
-            {config.companies.map((c) => c.name).join("  ·  ")}
-          </p>
+          {config.companies.length > 1 && (
+            <p className="mt-6 text-xs tracking-wide" style={{ color: MUTED }}>
+              {config.companies.map((c) => c.name).join("  ·  ")}
+            </p>
+          )}
         </footer>
       </div>
     </MotionConfig>
+  );
+}
+
+/** Logos del evento y de la empresa en una tarjeta blanca, uno sobre otro con una línea fina entre ambos. */
+function LogosPanel({ logos }: { logos: { src: string; alt: string; width: number; height: number }[] }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto flex w-full max-w-[520px] flex-col items-center overflow-hidden rounded-[28px] border bg-white px-8 py-10 shadow-[0_24px_48px_rgba(32,56,88,0.12)] sm:px-12 sm:py-14"
+      style={{ borderColor: "#e2e8f0" }}
+    >
+      {/* Franja de color arriba de la tarjeta */}
+      <motion.span
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-x-0 top-0 h-1.5 origin-left"
+        style={{ background: BLUE }}
+      />
+      {logos.map((logo, index) => (
+        <motion.div
+          key={logo.src}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.35 + index * 0.2 }}
+          className="flex w-full flex-col items-center"
+        >
+          {index > 0 && <span aria-hidden="true" className="my-8 h-px w-24" style={{ background: "#cbd5e1" }} />}
+          <Image
+            src={logo.src}
+            alt={logo.alt}
+            width={logo.width}
+            height={logo.height}
+            priority
+            className={index === 0 ? "h-auto w-full max-w-[400px]" : "h-auto w-full max-w-[220px]"}
+          />
+        </motion.div>
+      ))}
+    </motion.div>
   );
 }
 

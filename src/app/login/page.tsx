@@ -10,7 +10,7 @@ export default async function LoginPage() {
   const user = await currentUser();
   if (user) redirect(user.role === "admin" ? "/admin" : "/");
   return (
-    <div className="untitled finland">
+    <div className={`untitled ${config.brand.theme}`}>
       <LoginForm eventName={config.name} subtitle={config.subtitle} logoText={config.logoText} />
     </div>
   );

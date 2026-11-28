@@ -4,6 +4,7 @@ import { Landing } from "@/agenda/Landing";
 import { PublicShell } from "@/agenda/PublicShell";
 import { PublicView } from "@/agenda/PublicView";
 import { currentUser } from "@/lib/admin-auth";
+import { config } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
   const user = await currentUser();
   if (!user) return <Landing />;
   return (
-    <div className="untitled finland min-h-screen">
+    <div className={`untitled ${config.brand.theme} min-h-screen`}>
       <AgendaProvider mode="public">
         <PublicShell user={{ name: user.name, email: user.email ?? "" }} isAdmin={user.role === "admin"}>
           <PublicView startFullscreen={(await searchParams).pantalla === "completa"} />

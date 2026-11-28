@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { FieldErrors } from "@/lib/booking-rules";
-import { type Block, type Meeting, type StaffUser } from "./data";
+import { isOpenSlot, type Block, type Meeting, type StaffUser } from "./data";
 import type { Result } from "./types";
 
 /** Horario que alguien está reservando en este momento; `mine` es true si es este dispositivo. */
@@ -12,7 +12,9 @@ export type SlotState =
   | { kind: "free" }
   | { kind: "booked"; meeting: Meeting }
   | { kind: "blocked"; block: Block }
-  | { kind: "held"; mine: boolean };
+  | { kind: "held"; mine: boolean }
+  /** Fuera del horario de ese día (p. ej. antes de abrir o después de cerrar): no se puede reservar. */
+  | { kind: "closed" };
 
 /** Resultado de retener un horario: cuántos segundos queda retenido, o por qué no se pudo. */
 export type HoldResult = { ok: true; ttlSeconds: number } | { ok: false; error: string };
@@ -146,6 +148,7 @@ export function AgendaProvider({ mode, children }: { mode: AgendaMode; children:
 
   const slotState = useCallback<AgendaStore["slotState"]>(
     (date, time) => {
+      if (!isOpenSlot(date, time)) return { kind: "closed" };
       const meeting = meetings.find((m) => m.date === date && m.time === time);
       if (meeting) return { kind: "booked", meeting };
       const block = blocks.find((b) => b.date === date && b.time === time);

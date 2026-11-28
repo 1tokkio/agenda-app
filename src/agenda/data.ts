@@ -1,7 +1,8 @@
 import { config } from "@/lib/config";
+import { allSlotTimes, slotTimesForDay } from "@/lib/slots";
 
 /*
- * Datos de la agenda para la interfaz. Todo sale de config/event.ts: días, horarios, empresas
+ * Datos de la agenda para la interfaz. Todo sale de la configuración del evento (config/events/): días, horarios, empresas
  * y máximo de usuarios. Las reuniones y bloqueos llegan desde la API.
  */
 
@@ -10,17 +11,19 @@ export const TIME_ZONE = config.timezone;
 /** Los días del evento (YYYY-MM-DD). */
 export const DAYS: string[] = config.schedule.days.map((d) => d.date);
 
-/** Inicio de cada bloque del día, según el horario de config/event.ts (se asume el mismo horario para todos los días). */
-export const SLOT_TIMES: string[] = (() => {
-  const day = config.schedule.days[0];
-  const [sh, sm] = day.start.split(":").map(Number);
-  const [eh, em] = day.end.split(":").map(Number);
-  const times: string[] = [];
-  for (let m = sh * 60 + sm; m + config.schedule.slotMinutes <= eh * 60 + em; m += config.schedule.slotMinutes) {
-    times.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-  }
-  return times;
-})();
+/** Filas de la grilla: las horas de inicio de todos los días (si los horarios difieren, el más amplio). */
+export const SLOT_TIMES: string[] = allSlotTimes(config);
+
+const TIMES_BY_DAY = new Map<string, string[]>(DAYS.map((date) => [date, slotTimesForDay(date, config)]));
+
+/** Horas de inicio de los bloques de un día, según su propio horario. */
+export const slotTimesOf = (date: string): string[] => TIMES_BY_DAY.get(date) ?? [];
+
+/** Cuántos bloques tiene un día. */
+export const slotCount = (date: string): number => slotTimesOf(date).length;
+
+/** Si ese día tiene un bloque que empieza a esa hora (fuera del horario del día, la celda se ve cerrada). */
+export const isOpenSlot = (date: string, time: string): boolean => slotTimesOf(date).includes(time);
 
 /** Lugar de las reuniones (el mismo nombre que lleva el correo de confirmación). */
 export const ROOM_NAME = config.rooms[0].name;

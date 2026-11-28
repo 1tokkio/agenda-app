@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { DAYS, ROOM_NAME, SLOT_TIMES, type Meeting } from "./data";
+import { config } from "@/lib/config";
+import { DAYS, ROOM_NAME, slotCount, type Meeting } from "./data";
 import { endTime, formatDayLabel, formatDayShort } from "./logic";
 import { useAgenda } from "./store";
 
@@ -40,7 +41,7 @@ export function UserSidePanel({ now }: { now: { date: string; minutes: number } 
             </div>
             <div className="flex items-center gap-2 rounded-[10px] bg-brand-soft px-3 py-2.5 text-[13px] font-medium text-brand-text">
               <PinIcon />
-              {ROOM_NAME} · Expocorma 2026
+              {ROOM_NAME} · {config.subtitle}
             </div>
           </>
         ) : (
@@ -79,14 +80,14 @@ export function UserSidePanel({ now }: { now: { date: string; minutes: number } 
         {DAYS.map((date) => {
           const booked = meetings.filter((m) => m.date === date).length;
           const blocked = blocks.filter((b) => b.date === date).length;
-          const bookable = SLOT_TIMES.length - blocked;
+          const bookable = slotCount(date) - blocked;
           const pct = bookable > 0 ? Math.round((booked / bookable) * 100) : 0;
           return (
             <div key={date} className="flex flex-col gap-2">
               <div className="flex justify-between text-[13px]">
                 <span className="font-medium text-text-2">{formatDayShort(date)}</span>
                 <span className="text-muted tabular-nums">
-                  {pct}% · {SLOT_TIMES.length - booked - blocked} libres
+                  {pct}% · {slotCount(date) - booked - blocked} libres
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full border border-border-soft bg-surface-2">

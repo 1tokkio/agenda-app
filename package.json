@@ -12,7 +12,8 @@
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "test": "vitest run",
     "db:demo": "tsx --env-file-if-exists=.env.local scripts/seed-demo.ts",
-    "db:user": "tsx --env-file-if-exists=.env.local scripts/create-user.ts"
+    "db:user": "tsx --env-file-if-exists=.env.local scripts/create-user.ts",
+    "db:sql": "tsx --env-file-if-exists=.env.local scripts/export-sql.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.13",

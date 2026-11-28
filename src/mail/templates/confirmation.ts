@@ -13,7 +13,7 @@ export type ConfirmationData = {
   endsAt: Date;
   /** Página para cancelar la reunión. Sin ella, el correo indica escribir a la organización. */
   cancelUrl?: string;
-  /** Imagen del encabezado (dirección completa, p. ej. https://midominio.cl/logo-correo.png). Sin ella, solo texto. */
+  /** Imagen del encabezado (dirección completa, p. ej. https://midominio.cl/logo-correo.png). Sin ella, solo texto. Su tamaño sale de cfg.brand.emailLogo. */
   logoUrl?: string;
 };
 
@@ -74,9 +74,16 @@ export function renderConfirmation(data: ConfirmationData, cfg: EventConfig): Ma
             <p style="margin:28px 0 0;color:${colors.textMuted};font-size:13px;">Si necesitas cancelar, escribe al equipo de organización.</p>`;
 
   // Muchos clientes bloquean las imágenes hasta que se autorizan: el nombre en texto sigue al lado como respaldo.
-  const logoHtml = data.logoUrl
+  // Un logo con fondo transparente y colores propios (onWhite) va sobre una base blanca para que se vea sobre el encabezado de color.
+  const logo = cfg.brand.emailLogo;
+  const logoImg = data.logoUrl
+    ? `<img src="${escapeHtml(data.logoUrl)}" alt="${escapeHtml(logo.alt)}" width="${logo.width}" height="${logo.height}" style="display:block;border:0;width:${logo.width}px;height:${logo.height}px;">`
+    : "";
+  const logoHtml = logoImg
     ? `
-              <td style="padding-right:12px;vertical-align:middle;"><img src="${escapeHtml(data.logoUrl)}" alt="Finlandia" width="44" height="29" style="display:block;border:0;width:44px;height:29px;"></td>`
+              <td style="padding-right:12px;vertical-align:middle;">${
+                logo.onWhite ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;border-radius:8px;padding:6px 10px;">${logoImg}</td></tr></table>` : logoImg
+              }</td>`
     : "";
 
   const html = `<!doctype html>

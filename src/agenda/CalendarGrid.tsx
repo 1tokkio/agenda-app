@@ -159,6 +159,14 @@ function SlotCell({
     return <div className={base}>{content}</div>;
   }
 
+  if (state.kind === "closed") {
+    return (
+      <div className={base} aria-label="Fuera de horario">
+        <span className="hatch h-full w-full rounded-md opacity-50" />
+      </div>
+    );
+  }
+
   if (state.kind === "held") {
     return (
       <div className={base}>

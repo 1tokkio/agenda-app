@@ -4,7 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { DAYS, SLOT_TIMES, TIME_ZONE } from "./data";
-import { endTime } from "./logic";
+import { config } from "@/lib/config";
+import { endTime, formatDateRange, monthShort } from "./logic";
 import { useAgenda, type SlotState } from "./store";
 
 type View = "days" | "week";
@@ -79,17 +80,17 @@ export function UserAgenda({
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
           <div className="flex items-center gap-4">
             <div className="w-14 overflow-hidden rounded-[10px] border border-border text-center">
-              <div className="border-b border-border bg-surface-2 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-muted">NOV</div>
+              <div className="border-b border-border bg-surface-2 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-muted">{monthShort(activeDay).toUpperCase()}</div>
               <div className="py-0.5 text-[22px] font-medium text-brand" style={{ fontFamily: "var(--font-display)" }}>
                 {dayNumber(activeDay)}
               </div>
             </div>
             <div className="flex flex-col gap-0.5">
               <span className="text-xl font-medium text-text" style={{ fontFamily: "var(--font-display)" }}>
-                {view === "week" ? `${dayNumber(first)} – ${dayNumber(last)} de noviembre, 2026` : "18 – 20 de noviembre, 2026"}
+                {formatDateRange(view === "week" ? first : DAYS[0], view === "week" ? last : DAYS[DAYS.length - 1])}
               </span>
               <span className="text-[13px] text-muted">
-                {view === "week" ? "Agenda habilitada en los días del evento" : "Expocorma 2026 · 3 días de evento"}
+                {view === "week" ? "Agenda habilitada en los días del evento" : `${config.subtitle} · ${DAYS.length} días de evento`}
               </span>
             </div>
           </div>
@@ -251,6 +252,11 @@ function SlotCell({
     return (
       <div className="hatch flex h-full items-center justify-center rounded-lg text-[11px] font-medium text-muted">No disponible</div>
     );
+  }
+
+  // Fuera del horario de ese día: sin texto, solo el rayado apagado.
+  if (state.kind === "closed") {
+    return <div className="hatch h-full rounded-lg opacity-50" aria-label={`Fuera de horario, ${range}`} />;
   }
 
   // Alguien está llenando el formulario de este horario: nadie más puede tomarlo hasta que reserve o venza el tiempo.

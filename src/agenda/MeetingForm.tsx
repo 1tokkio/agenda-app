@@ -30,7 +30,8 @@ export function MeetingForm({ date, time, initial, submitLabel, onSubmit, onDone
     title: initial?.title ?? "",
     requesterName: initial?.requesterName ?? "",
     requesterCompany: initial?.requesterCompany ?? "",
-    targetCompanyId: initial?.targetCompanyId ?? "",
+    // Con una sola empresa en el evento no hay nada que elegir.
+    targetCompanyId: initial?.targetCompanyId ?? (COMPANIES.length === 1 ? COMPANIES[0].id : ""),
     requesterEmail: initial?.requesterEmail ?? "",
     guestEmail: initial?.guestEmail ?? "",
   });
@@ -92,16 +93,18 @@ export function MeetingForm({ date, time, initial, submitLabel, onSubmit, onDone
         <input className={inputClass} value={values.title} onChange={(e) => set("title", e.target.value)} maxLength={120} placeholder="Ej.: Presentación de catálogo" />
       </Field>
 
-      <Field label="Empresa con la que agendas" error={errors.targetCompanyId}>
-        <select className={inputClass} value={values.targetCompanyId} onChange={(e) => set("targetCompanyId", e.target.value)}>
-          <option value="">Elige una empresa</option>
-          {COMPANIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </Field>
+      {COMPANIES.length > 1 && (
+        <Field label="Empresa con la que agendas" error={errors.targetCompanyId}>
+          <select className={inputClass} value={values.targetCompanyId} onChange={(e) => set("targetCompanyId", e.target.value)}>
+            <option value="">Elige una empresa</option>
+            {COMPANIES.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </Field>
+      )}
 
-      <Field label="Correo de la persona que te invita" error={errors.requesterEmail} hint="Recibirá la confirmación.">
+      <Field label="Correo de la persona que te invita" error={errors.requesterEmail} hint="Recibirá la confirmación." wide={COMPANIES.length === 1}>
         <input type="email" inputMode="email" className={inputClass} value={values.requesterEmail} onChange={(e) => set("requesterEmail", e.target.value)} autoComplete="email" />
       </Field>
 

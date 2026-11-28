@@ -10,7 +10,7 @@ import KpiCard from "@/components/common/KpiCard";
 import { BoxIcon, CalendarIcon, DownloadIcon, GroupIcon, TableIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { toCsv } from "@/lib/csv";
-import { COMPANIES, DAYS, SLOT_TIMES, companyById, type Meeting } from "./data";
+import { COMPANIES, DAYS, companyById, slotCount, slotTimesOf, type Meeting } from "./data";
 import { endTime, formatDayLabel, formatDayShort } from "./logic";
 import { useAgenda } from "./store";
 
@@ -29,8 +29,8 @@ export function SummaryPanel() {
   const dayBlocks = blocks.filter((b) => b.date === day);
 
   const companiesWithMeetings = new Set(dayMeetings.map((m) => m.targetCompanyId)).size;
-  const occupancy = Math.round((dayMeetings.length / SLOT_TIMES.length) * 100);
-  const freeSlots = SLOT_TIMES.filter(
+  const occupancy = slotCount(day) === 0 ? 0 : Math.round((dayMeetings.length / slotCount(day)) * 100);
+  const freeSlots = slotTimesOf(day).filter(
     (t) => !dayMeetings.some((m) => m.time === t) && !dayBlocks.some((b) => b.time === t),
   ).length;
 
@@ -63,7 +63,7 @@ export function SummaryPanel() {
         <div className="flex flex-wrap gap-2">
           {DAYS.map((d) => {
             const booked = meetings.filter((m) => m.date === d).length;
-            const free = SLOT_TIMES.length - booked - blocks.filter((b) => b.date === d).length;
+            const free = slotCount(d) - booked - blocks.filter((b) => b.date === d).length;
             return (
               <button
                 key={d}
@@ -90,9 +90,11 @@ export function SummaryPanel() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 md:gap-6">
-        <KpiCard icon={<CalendarIcon className="size-6" />} label="Reuniones del día" value={String(dayMeetings.length)} hint={`de ${SLOT_TIMES.length} bloques`} />
-        <KpiCard icon={<GroupIcon className="size-6" />} label="Empresas con reunión" value={`${companiesWithMeetings} de ${COMPANIES.length}`} />
+      <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6", COMPANIES.length > 1 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
+        <KpiCard icon={<CalendarIcon className="size-6" />} label="Reuniones del día" value={String(dayMeetings.length)} hint={`de ${slotCount(day)} bloques`} />
+        {COMPANIES.length > 1 && (
+          <KpiCard icon={<GroupIcon className="size-6" />} label="Empresas con reunión" value={`${companiesWithMeetings} de ${COMPANIES.length}`} />
+        )}
         <KpiCard icon={<TableIcon className="size-6" />} label="Ocupación de la sala" value={`${occupancy}%`} tone={occupancy >= 80 ? "warning" : "brand"} />
         <KpiCard icon={<BoxIcon className="size-6" />} label="Bloques libres" value={String(freeSlots)} hint={`${dayBlocks.length} bloqueados`} tone="success" />
       </div>

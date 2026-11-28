@@ -2,7 +2,7 @@ import { z } from "zod";
 import { eventConfig, type EventConfig } from "@config/event";
 
 /*
- * La configuración se valida al arrancar. Un error de tipeo en config/event.ts
+ * La configuración se valida al arrancar. Un error de tipeo en el archivo del evento (config/events/)
  * (un horario mal escrito, un id repetido) falla aquí con un mensaje claro,
  * en vez de producir reservas raras más tarde.
  */
@@ -44,6 +44,37 @@ const schema = z
         }),
       )
       .min(1),
+    brand: z.object({
+      theme: z.string().regex(/^[a-z][a-z0-9-]*$/, "usar una clase CSS en minúsculas"),
+      emailLogo: z.object({
+        src: z.string().startsWith("/", "la ruta del logo empieza con /"),
+        alt: z.string().min(1),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+        onWhite: z.boolean(),
+      }),
+    }),
+    landing: z.object({
+      headline: z.string().min(1),
+      description: z.string().min(1),
+      access: z.string(),
+      visual: z.discriminatedUnion("kind", [
+        z.object({ kind: z.literal("flag") }),
+        z.object({
+          kind: z.literal("logos"),
+          logos: z
+            .array(
+              z.object({
+                src: z.string().startsWith("/", "la ruta del logo empieza con /"),
+                alt: z.string().min(1),
+                width: z.number().int().positive(),
+                height: z.number().int().positive(),
+              }),
+            )
+            .min(1),
+        }),
+      ]),
+    }),
     maxUsers: z.number().int().positive(),
     holdSeconds: z.number().int().min(30).max(1800),
     accountEmailDomain: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "usar un dominio, p. ej. usuarios.midominio.cl"),
@@ -79,15 +110,16 @@ const schema = z
     }
   });
 
-function validate(cfg: EventConfig): EventConfig {
+/** Valida la configuración de un evento; lanza un error con el detalle si algo no es válido. */
+export function validateConfig(cfg: EventConfig): EventConfig {
   const result = schema.safeParse(cfg);
   if (!result.success) {
     const details = result.error.issues
       .map((i) => `  - ${i.path.join(".") || "(raíz)"}: ${i.message}`)
       .join("\n");
-    throw new Error(`config/event.ts no es válida:\n${details}`);
+    throw new Error(`La configuración del evento no es válida:\n${details}`);
   }
   return cfg;
 }
 
-export const config: EventConfig = validate(eventConfig);
+export const config: EventConfig = validateConfig(eventConfig);

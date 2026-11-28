@@ -26,9 +26,27 @@ desarrollo), los correos se muestran en la consola y se guardan en `OUTBOX_DIR`.
 
 ## Configuración del evento
 
-Todo lo que puede cambiar vive en [`config/event.ts`](config/event.ts): nombre de la app, subtítulo,
-días y horarios, sala, empresas, máximo de usuarios y colores del tema. Al arrancar, la configuración
-se valida y un error de formato se reporta con un mensaje claro.
+Todo lo que puede cambiar vive en la configuración del evento, en [`config/events/`](config/events): nombre de la app,
+subtítulo, días y horarios (cada día puede tener su propio horario), sala o stand, empresas, máximo de usuarios, colores,
+logos y la página de inicio. Al arrancar, la configuración se valida y un error de formato se reporta con un mensaje claro.
+
+## Varios eventos, un solo código
+
+Cada evento es un archivo de `config/events/` (hoy `finlandia.ts` y `exponaval.ts`). La variable de entorno
+`NEXT_PUBLIC_EVENT` elige cuál sirve cada instalación; sin ella es `finlandia`. **Cada evento se despliega por separado**,
+con su propio proyecto de Vercel, su propia base en Supabase, su propio dominio y su propio remitente de correo:
+así los datos de un evento nunca se mezclan con los de otro, y un arreglo en el código llega a todos.
+
+Para un evento nuevo:
+
+1. Crea `config/events/<id>.ts` (copia el de un evento parecido) y agrégalo a `config/event.ts`.
+2. Si usa colores propios, agrega su paleta en `src/styles/untitled-theme.css` (clase = `brand.theme`) y sus logos en `public/<id>/`.
+3. Crea un proyecto nuevo en Supabase y ejecuta en su SQL Editor el resultado de
+   `NEXT_PUBLIC_EVENT=<id> npm run -s db:sql > <id>.sql` (migraciones, empresas y sala; se corre una sola vez).
+4. Crea un proyecto nuevo en Vercel con este mismo repositorio y las variables de `.env.example`, con `NEXT_PUBLIC_EVENT=<id>`.
+5. Dominio propio, remitente verificado en Resend y los usuarios del evento (ver «Acceso al panel»).
+
+Los comandos de `npm` (`db:seed`, `db:user`, `db:sql`) también respetan `NEXT_PUBLIC_EVENT`.
 
 ## Base de datos: Supabase
 
@@ -54,7 +72,7 @@ La agenda es privada: solo entra quien tiene un usuario creado en la base (tabla
 - **Administrador:** entra al panel `/admin`, crea usuarios y puede quitarlos.
 - **Usuario de la agenda:** entra a `/` y reserva reuniones. No ve el panel.
 
-Cada usuario tiene su cuenta en **Supabase Authentication** (usuario y contraseña; el correo es opcional: sin correo, la cuenta usa una dirección interna `usuario@usuarios.agendafinlandia.cl`, definida en `accountEmailDomain` de `config/event.ts`, que no recibe correo), y su perfil (empresa, cargo, teléfono) va en la misma cuenta y en la tabla `staff_users`. La contraseña nunca se guarda en la tabla de la app. El límite es de 30 usuarios. Un administrador no puede quitarse a sí mismo ni dejar el panel sin administradores.
+Cada usuario tiene su cuenta en **Supabase Authentication** (usuario y contraseña; el correo es opcional: sin correo, la cuenta usa una dirección interna `usuario@usuarios.agendafinlandia.cl`, definida en `accountEmailDomain` de la configuración del evento, que no recibe correo), y su perfil (empresa, cargo, teléfono) va en la misma cuenta y en la tabla `staff_users`. La contraseña nunca se guarda en la tabla de la app. El límite es de 30 usuarios. Un administrador no puede quitarse a sí mismo ni dejar el panel sin administradores.
 
 - **Primer administrador:** desde la carpeta del proyecto, con la misma `DATABASE_URL` de Supabase. Sin el último argumento se crea un administrador:
 
@@ -101,7 +119,8 @@ y el correo queda marcado como no enviado.
 ## Estructura
 
 ```
-config/event.ts          configuración del evento (fechas, empresas, sala, tema)
+config/event.ts          elige el evento activo (NEXT_PUBLIC_EVENT)
+config/events/           un archivo por evento: fechas y horarios, empresas, sala, tema, logos
 src/db/                  esquema Postgres, cliente, migraciones y seed
 src/lib/bookings.ts      reglas de la agenda (reservas, bloqueos, usuarios)
 src/lib/booking-rules.ts validaciones compartidas

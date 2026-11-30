@@ -639,7 +639,10 @@ export async function authenticateStaff(ctx: BookingContext, username: string, p
     .from(staffUsers)
     .where(eq(staffUsers.username, username.trim().toLowerCase()))
     .limit(1);
-  if (!row) return null;
+  if (!row) {
+    console.error(`[login] No existe el usuario "${username.trim().toLowerCase()}" en la tabla staff_users de esta base.`);
+    return null;
+  }
   return (await ctx.accounts.signIn(accountEmail(ctx.cfg, row), password)) ? row : null;
 }
 

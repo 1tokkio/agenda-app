@@ -19,6 +19,11 @@ export async function POST(request: Request) {
   const username = typeof body?.username === "string" ? body.username : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
+  // El ingreso es con el usuario, no con el correo: se avisa de forma explícita si se escribió un correo.
+  if (username.includes("@")) {
+    return NextResponse.json({ error: "Escribe tu usuario, no el correo." }, { status: 401 });
+  }
+
   const user = username && password ? await authenticateStaff(await defaultContext(), username, password) : null;
   if (!user) {
     return NextResponse.json({ error: "Usuario o contraseña incorrectos" }, { status: 401 });

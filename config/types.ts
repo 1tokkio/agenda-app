@@ -25,6 +25,8 @@ export type ScheduleDay = {
 export type Theme = {
   colors: {
     primary: string;
+    /** Color de acento opcional (p. ej. el naranja de un logo): franja de la página de inicio y filete del correo. */
+    accent?: string;
     secondary: string;
     background: string;
     surface: string;

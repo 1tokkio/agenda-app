@@ -1,6 +1,6 @@
 import type { EventConfig } from "../types";
 
-/** Evento: EXPONAVAL 2026 · stand N-642 de Wärtsilä, Espacio Riesco (1 al 3 de diciembre de 2026). */
+/** Evento: EXPONAVAL 2026 · stand N-642 de Wärtsilä, Espacio Riesco (1 al 3 de diciembre de 2026). Colores: los del logo de Wärtsilä. */
 export const exponaval: EventConfig = {
   name: "Agenda Wärtsilä",
   subtitle: "EXPONAVAL 2026",
@@ -50,7 +50,8 @@ export const exponaval: EventConfig = {
 
   theme: {
     colors: {
-      primary: "#203858", // azul marino de Expo Naval
+      primary: "#0979b8", // azul del logo de Wärtsilä
+      accent: "#f47920", // naranja del logo de Wärtsilä
       secondary: "#0f172a",
       background: "#ffffff",
       surface: "#ffffff",

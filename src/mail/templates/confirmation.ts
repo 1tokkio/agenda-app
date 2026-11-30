@@ -91,7 +91,7 @@ export function renderConfirmation(data: ConfirmationData, cfg: EventConfig): Ma
   <body style="margin:0;padding:24px 12px;background:${OUTER_BG};font-family:${fonts.body};">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:${colors.surface};border-radius:${radius};overflow:hidden;">
       <tr>
-        <td style="padding:16px 32px;background:${colors.primary};color:#ffffff;font-size:14px;font-weight:700;">
+        <td style="padding:16px 32px;background:${colors.primary};${colors.accent ? `border-bottom:4px solid ${colors.accent};` : ""}color:#ffffff;font-size:14px;font-weight:700;">
           <table role="presentation" cellpadding="0" cellspacing="0">
             <tr>${logoHtml}
               <td style="color:#ffffff;font-size:14px;font-weight:700;vertical-align:middle;">${escapeHtml(cfg.name)} · ${escapeHtml(cfg.subtitle)}</td>

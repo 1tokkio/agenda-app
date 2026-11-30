@@ -13,6 +13,7 @@ const INK = "#0f172a";
 const MUTED = "#64748b";
 
 const LANDING = config.landing;
+const ACCENT = config.theme.colors.accent;
 const YEAR = DAYS[0].slice(0, 4);
 
 /**
@@ -166,7 +167,7 @@ function LogosPanel({ logos }: { logos: { src: string; alt: string; width: numbe
         animate={{ scaleX: 1 }}
         transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="absolute inset-x-0 top-0 h-1.5 origin-left"
-        style={{ background: BLUE }}
+        style={{ background: ACCENT ? `linear-gradient(90deg, ${BLUE} 0 72%, ${ACCENT} 72% 100%)` : BLUE }}
       />
       {logos.map((logo, index) => (
         <motion.div

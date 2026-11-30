@@ -119,50 +119,60 @@
 }
 
 /*
- * Ambientación "Exponaval": azul marino del logo de Expo Naval (#203858), con rojo y azul de Wärtsilä solo en los logos.
+ * Ambientación "Exponaval": azul de Wärtsilä (#0979b8), el color de su logo, con su naranja como acento (#f47920).
  * Clase "exponaval" junto a "untitled" (se elige con brand.theme en config/events/exponaval.ts).
  */
 .untitled.exponaval {
-  --app-primary: #203858;
-  --brand: #203858;
+  --app-primary: #0979b8;
+  --brand: #0979b8;
   --brand-ink: #ffffff;
-  --brand-soft: #e9eef5;
-  --brand-text: #1b3050;
-  --logo: #203858;
-  --own-bg: #e6edf6;
-  --own-bd: #b3c6de;
-  --color-brand-25: #f5f7fa;
-  --color-brand-50: #eaeff5;
-  --color-brand-100: #d5deec;
-  --color-brand-200: #b0c3dd;
-  --color-brand-300: #7d9dca;
-  --color-brand-400: #446da7;
+  --brand-soft: #e6f2f9;
+  --brand-text: #075a8a;
+  --logo: #0979b8;
+  --own-bg: #e1f0f9;
+  --own-bd: #a6d2ec;
+  /* Las clases bg-brand, text-brand, etc. leen estas variables a nivel de página: se repiten aquí para que usen la paleta del evento. */
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-brand-25: #f3f9fc;
+  --color-brand-50: #e5f3fa;
+  --color-brand-100: #c9e7f8;
+  --color-brand-200: #94d1f4;
+  --color-brand-300: #4bb4f1;
+  --color-brand-400: #0c98e9;
   --color-brand-500: var(--brand);
-  --color-brand-600: #1b2f4b;
-  --color-brand-700: #14253d;
-  --color-brand-800: #111e32;
-  --color-brand-900: #0d1726;
-  --color-brand-950: #080e16;
+  --color-brand-600: #07669d;
+  --color-brand-700: #07527e;
+  --color-brand-800: #084263;
+  --color-brand-900: #083249;
+  --color-brand-950: #061f2d;
 }
 
 .dark .untitled.exponaval {
-  --app-primary: #5a86bd;
-  --brand: #3d6aa5;
+  --app-primary: #3ba0dc;
+  --brand: #1f87c4;
   --brand-ink: #ffffff;
-  --brand-soft: #16233a;
-  --brand-text: #b9cce6;
-  --own-bg: #16233a;
-  --own-bd: #34517f;
-  --color-brand-25: #0f1824;
-  --color-brand-50: #152133;
-  --color-brand-100: #1b2d46;
-  --color-brand-200: #274268;
-  --color-brand-300: #355e97;
-  --color-brand-400: #5785c7;
+  --brand-soft: #0e2938;
+  --brand-text: #a8d7f1;
+  --own-bg: #0e2938;
+  --own-bd: #1f6491;
+  /* Las clases bg-brand, text-brand, etc. leen estas variables a nivel de página: se repiten aquí para que usen la paleta del evento. */
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-brand-25: #0b1d28;
+  --color-brand-50: #0e2939;
+  --color-brand-100: #103951;
+  --color-brand-200: #115379;
+  --color-brand-300: #1176b0;
+  --color-brand-400: #19a1f0;
   --color-brand-500: var(--brand);
-  --color-brand-600: #457ac4;
-  --color-brand-700: #78a0d9;
-  --color-brand-800: #a6c1e7;
-  --color-brand-900: #ceddf3;
-  --color-brand-950: #e6eef9;
+  --color-brand-600: #0f9df0;
+  --color-brand-700: #54b8f2;
+  --color-brand-800: #8ed0f5;
+  --color-brand-900: #c3e5f8;
+  --color-brand-950: #e4f3fb;
 }

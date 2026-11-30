@@ -79,6 +79,7 @@ export function LoginForm({ eventName, subtitle, logoText }: Props) {
               autoFocus
               className={inputClass}
             />
+            <span className="text-xs text-gray-500 dark:text-gray-400">Es el usuario que te asignó la organización, no un correo.</span>
           </label>
 
           <label className="flex flex-col gap-2">

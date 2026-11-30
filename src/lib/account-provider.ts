@@ -48,7 +48,10 @@ export function supabaseAccounts(): AccountProvider {
     };
   }
 
-  const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+  // La clave legacy (service_role) es un JWT y se envía también como Bearer. Las claves nuevas (sb_secret_...) no son JWT:
+  // Supabase pide enviarlas solo en el encabezado apikey.
+  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   const call = (path: string, init: RequestInit) => fetch(`${url}${path}`, { ...init, headers: { ...headers, ...init.headers } });
 
   return {
@@ -94,6 +97,12 @@ export function supabaseAccounts(): AccountProvider {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
+      if (!response.ok) {
+        // El motivo exacto va a los logs del servidor (nunca a la pantalla ni con la contraseña), para saber por qué se rechazó.
+        const body = (await response.json().catch(() => null)) as { error_description?: string; msg?: string; message?: string; error_code?: string } | null;
+        const reason = body?.error_description ?? body?.msg ?? body?.message ?? body?.error_code ?? "sin detalle";
+        console.error(`[login] Supabase Authentication rechazó el ingreso de ${email} (HTTP ${response.status}): ${reason}`);
+      }
       return response.ok;
     },
   };

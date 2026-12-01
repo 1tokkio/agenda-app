@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ProfileDialog } from "@/components/profile/ProfileDialog";
 import { LogoutIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
+import { FullscreenToggle } from "./FullscreenToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { useSidebar } from "./SidebarContext";
 
@@ -46,6 +47,7 @@ export function Header({ rootLabel, currentLabel, user, showLogout = true }: Hea
 
       <div className="flex-1" />
 
+      <FullscreenToggle />
       <ThemeToggle />
 
       {user && (

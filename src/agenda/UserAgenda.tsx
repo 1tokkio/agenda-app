@@ -125,7 +125,7 @@ export function UserAgenda({
                 aria-pressed={fullscreen.active}
                 className="h-10 rounded-[10px] border border-border bg-surface px-3.5 text-sm font-medium text-text-2 hover:bg-surface-2"
               >
-                {fullscreen.active ? "Salir" : "Pantalla completa"}
+                {fullscreen.active ? "Salir" : "Calendario completo"}
               </button>
             )}
             <button
